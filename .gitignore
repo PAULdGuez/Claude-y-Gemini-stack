@@ -39,3 +39,21 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# bd worktree
+expert-review-dashboard-e60.1/
+# bd worktree
+expert-review-dashboard-e60.2/
+# bd worktree
+expert-review-dashboard-e60.3/
+# bd worktree
+expert-review-dashboard-e60.6/
+# bd worktree
+expert-review-dashboard-e60.7/
+# bd worktree
+expert-review-dashboard-e60.4/
+# bd worktree
+expert-review-dashboard-e60.5/
+# bd worktree
+expert-review-dashboard-e60.9/
+# bd worktree
+expert-review-dashboard-e60.10/
