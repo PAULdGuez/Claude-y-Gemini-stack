@@ -1,0 +1,103 @@
+{
+  "id": "whisper-2026-03-15",
+  "project": "AgroMax Tool",
+  "branch": "feature/whisper-self-hosted-transcription",
+  "date": "2026-03-15",
+  "subject": "Whisper Self-Hosted Transcription",
+  "reviewer": { "name": "Gemini", "version": "2.5 Pro (CLI v0.33.1)" },
+  "executor": { "name": "Claude", "version": "Opus 4" },
+  "verdict": "approve_with_changes",
+  "verdictInitial": "reject",
+  "totalRounds": 3,
+  "totalLinesReviewed": 4454,
+  "scores": {
+    "architecture": { "label": "Buena", "color": "green" },
+    "security": { "label": "Mejorable", "color": "yellow" },
+    "errorHandling": { "label": "Buena", "color": "green" },
+    "performance": { "label": "Buena", "color": "green" },
+    "codeQuality": { "label": "Mejorable", "color": "yellow" },
+    "operations": { "label": "Mejorable", "color": "yellow" }
+  },
+  "filesReviewed": [
+    { "path": "lib/services/transcription-jobs.ts", "type": "TypeScript", "lines": 158, "role": "Orquestador central de jobs" },
+    { "path": "lib/services/transcribe.ts", "type": "TypeScript", "lines": 153, "role": "Cliente HTTP hacia Whisper" },
+    { "path": "lib/hooks/use-transcription-job.ts", "type": "TypeScript", "lines": 119, "role": "Hook React de polling" },
+    { "path": "lib/types/transcription-job.ts", "type": "TypeScript", "lines": 16, "role": "Tipo TranscriptionJob" },
+    { "path": "whisper-service/main.py", "type": "Python", "lines": 542, "role": "Microservicio FastAPI" },
+    { "path": "app/api/transcribe/route.ts", "type": "TypeScript", "lines": 95, "role": "API route (media)" },
+    { "path": "app/api/transcribe-stream/route.ts", "type": "TypeScript", "lines": 68, "role": "API route (course_lessons)" },
+    { "path": "app/api/process-live-video/route.ts", "type": "TypeScript", "lines": 36, "role": "API route (lives)" },
+    { "path": "app/api/trigger-workflow/route.ts", "type": "TypeScript", "lines": 128, "role": "Workflow de upload" },
+    { "path": "app/api/transcription-job/[jobId]/route.ts", "type": "TypeScript", "lines": 23, "role": "Endpoint de polling" },
+    { "path": "app/(dashboard)/content/content-client.tsx", "type": "TypeScript", "lines": 1500, "role": "UI principal" },
+    { "path": "app/(dashboard)/content/production-panel.tsx", "type": "TypeScript", "lines": 1200, "role": "Panel de produccion" },
+    { "path": "docs/SETUP_WHISPER_SERVER.md", "type": "Markdown", "lines": 416, "role": "Documentacion de setup" }
+  ],
+  "positives": [
+    "Model Pool Pattern en Python — excelente gestion de recursos GPU/RAM",
+    "VAD Filter + Blacklist — buena mitigacion de alucinaciones de Whisper",
+    "Fallback Whisper <-> Edge — alta disponibilidad bien disenada",
+    "Tipado TypeScript — interfaces bien definidas para TranscriptionJob",
+    "Hook de polling — uso correcto de refs para evitar re-renders innecesarios"
+  ],
+  "findings": [
+    { "id": 1, "title": "Overlap 5s en chunking", "severity": "high", "status": "pending", "effort": "1 min", "consensus": "Ambos de acuerdo", "description": "Chunks de 200s con overlap=0 causa perdida de palabras en los cortes entre segmentos." },
+    { "id": 2, "title": "Model pool timeout (503)", "severity": "high", "status": "pending", "effort": "5 min", "consensus": "Ambos de acuerdo", "description": "model_pool.get() sin timeout puede colgar toda la API Python si el pool esta vacio." },
+    { "id": 3, "title": "Firewall + API Key en Whisper", "severity": "medium", "status": "pending", "effort": "10 min", "consensus": "Ambos de acuerdo", "description": "El servicio Whisper esta expuesto via port forwarding sin proteccion." },
+    { "id": 4, "title": "Auth check en API routes", "severity": "medium", "status": "pending", "effort": "15 min", "consensus": "Ambos de acuerdo", "description": "Las rutas /api/transcribe* no verifican sesion de usuario." },
+    { "id": 5, "title": "Cron limpieza zombie jobs", "severity": "medium", "status": "pending", "effort": "30 min", "consensus": "Ambos de acuerdo", "description": "Jobs en processing por >1h deben marcarse como failed." },
+    { "id": 6, "title": "Consolidar API routes duplicadas", "severity": "low", "status": "pending", "effort": "30 min", "consensus": "Ambos de acuerdo", "description": "/api/transcribe y /api/transcribe-stream son casi identicos." },
+    { "id": 7, "title": "BullMQ + Redis", "severity": "dismissed", "status": "dismissed", "effort": "N/A", "consensus": "Over-engineering para MVP", "description": "Descartado por consenso — fire-and-forget + cron es suficiente para 10 usuarios." },
+    { "id": 8, "title": "Supabase Realtime", "severity": "dismissed", "status": "dismissed", "effort": "N/A", "consensus": "No vale la pena para MVP", "description": "Polling 3s es insignificante con 10 usuarios." },
+    { "id": 9, "title": "Worker script separado (pm2)", "severity": "dismissed", "status": "dismissed", "effort": "N/A", "consensus": "Mas complejo sin beneficio", "description": "Mantener dos procesos duplica la superficie de errores." }
+  ],
+  "rounds": [
+    {
+      "number": 1,
+      "title": "Revision Inicial de Gemini",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Claude envio a Gemini el contexto completo del proyecto: 13 archivos, ~4,454 lineas de codigo, arquitectura del sistema de transcripcion, y preguntas especificas sobre arquitectura, seguridad, error handling, performance, codigo y operaciones."
+        },
+        {
+          "role": "gemini",
+          "content": "### Veredicto: APROBAR CON CAMBIOS CRITICOS\n\nEl sistema es funcional y esta bien estructurado para un entorno de desarrollo o MVP controlado, pero presenta vulnerabilidades de seguridad graves y una fragilidad arquitectonica que impedira su escalabilidad.\n\n**Hallazgos Criticos:**\n1. **Ausencia de Autenticacion en Rutas API** — Las rutas /api/transcribe, /api/transcribe-stream y /api/transcription-job/[jobId] no verifican la sesion del usuario. Un atacante podria saturar el servidor Whisper con peticiones arbitrarias.\n2. **Fragilidad del Fire-and-Forget en Next.js** — invokeWhisperTranscription() se ejecuta en el hilo principal. Si el servidor se reinicia, el job queda en estado processing permanentemente (Zombie Job). Recomiendo migrar a BullMQ + Redis.\n3. **Timeouts y Proxies de 2 horas** — La mayoria de los Load Balancers cortaran la conexion mucho antes (60s-300s).\n4. **CORS Inseguro en Whisper Service** — allow_origins=['*'] permite que cualquier sitio web realice peticiones.\n\n**Hallazgos Importantes:**\n1. Falta de Overlap en Chunking (perdida de palabras)\n2. Duplicacion de Logica API\n3. Acoplamiento con Mux\n4. Gestion de Zombie Jobs\n\n**Puntos Positivos:**\n- Model Pool Pattern excelente\n- VAD Filter + Blacklist bien implementado\n- Fallback Whisper/Edge bien disenado\n- Tipado TypeScript solido"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Contraargumentos de Claude",
+      "messages": [
+        {
+          "role": "claude",
+          "content": "Voy a debatir tus hallazgos punto por punto:\n\n**1. Autenticacion:** PARCIALMENTE DE ACUERDO. El proyecto usa Supabase Auth con middleware que protege todas las rutas bajo (dashboard). Las API routes son llamadas desde componentes ya autenticados. El riesgo real requiere conocer los UUIDs. Lo considero IMPORTANTE, no CRITICO.\n\n**2. Fire-and-Forget + BullMQ:** DE ACUERDO PARCIALMENTE. Este proyecto corre en un VPS con next start (no serverless). El proceso es persistente. BullMQ + Redis seria over-engineering para 5-10 transcripciones/dia.\n\n**3. Timeout 2h:** DE ACUERDO EN PRINCIPIO, pero el Whisper service corre en la misma red local. No hay Nginx, Cloudflare ni ALB en medio. La conexion es directa.\n\n**4. CORS:** DE ACUERDO en arreglarlo, pero el Whisper service NO es llamado desde el browser. Es server-side. CORS solo aplica a browsers.\n\n**Preguntas para Gemini:**\n1. Dado que es un MVP para 5-10 usuarios, no es BullMQ over-engineering?\n2. El polling genera ~100 queries/min. Es esto realmente un problema?\n3. Hay riesgo de deadlock en el model pool?"
+        },
+        {
+          "role": "gemini",
+          "content": "**Respuesta a contraargumentos:**\n\n**1. Autenticacion:** Acepto que para un MVP con 10 usuarios el riesgo es bajo. Lo mantengo como IMPORTANTE (no critico). Una comprobacion de supabase.auth.getUser() anade 3 lineas y elimina el riesgo.\n\n**2. Fire-and-Forget:** En el contexto de un VPS persistente, acepto que BullMQ + Redis es overkill. Alternativa ligera: usar Supabase como cola con un worker script pm2.\n\n**3. Timeout:** Si la conexion es directa, el timeout de 2h funcionara. Pero las conexiones TCP largas son propensas a silent drops.\n\n**4. CORS:** Tienes razon, CORS no es el problema real. NUEVO hallazgo: la falta de un API_KEY compartido entre Next.js y Python. Si el puerto 8000 es accesible via port forwarding, cualquiera puede mandar transcripciones.\n\n**Respuestas a preguntas:**\n1. Si, BullMQ es overkill. Quedate con fire-and-forget + cron.\n2. 100 queries/min es despreciable para Supabase. No vale la pena Realtime para MVP.\n3. HALLAZGO NUEVO: model_pool.get() es bloqueante. Si el pool esta vacio, la peticion se cuelga indefinidamente. Incluso /health puede dejar de responder. Solucion: model_pool.get(timeout=30) y devolver HTTP 503."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Preguntas Tecnicas Finales",
+      "messages": [
+        {
+          "role": "claude",
+          "content": "Ultima ronda de preguntas:\n\n1. API_KEY vs Firewall: No seria mejor un firewall rule (iptables/ufw) que solo permita la IP del servidor Next.js? O ambos?\n2. Si hago model_pool.get(timeout=30) y devuelvo 503, el flujo de error es correcto?\n3. Supabase Realtime requiere WebSocket. Para un MVP, vale la pena?\n4. El worker script con pm2 no es mas complejo que fire-and-forget + cron?\n5. Si tuvieras que priorizar SOLO 3 cambios para hacer AHORA MISMO, cuales serian?"
+        },
+        {
+          "role": "gemini",
+          "content": "**1. API_KEY vs Firewall:** Ambos, pero prioriza el Firewall (ufw/iptables). El X-API-Key es una capa adicional. Implementar ambos te toma 10 minutos.\n\n**2. Model Pool Timeout:** Es correcto. El flujo 503 -> Job Failed -> Polling detecta error es el camino mas limpio. Asegurate de que el mensaje sea amigable.\n\n**3. Supabase Realtime:** Para un MVP: NO vale la pena. Quedate con Polling.\n\n**4. Worker vs Fire-and-forget:** Quedate con Fire-and-forget + Cron. Para 1 dev, mantener dos procesos duplica la superficie de errores.\n\n**5. TOP 3 Prioridades:**\n1. Overlap 5s en chunking — impacto masivo en calidad, cambio de 1 linea\n2. Model pool timeout — evita que el servicio Python se cuelgue silenciosamente\n3. Firewall + API Key — riesgo financiero/tecnico mas alto\n\n**Veredicto Final Revisado: APROBAR CON CAMBIOS MENORES** (dado el contexto de MVP agropecuario)."
+        }
+      ]
+    }
+  ],
+  "actions": [
+    { "priority": 1, "title": "Overlap en chunking", "file": "whisper-service/main.py", "description": "Cambiar el cuarto argumento de _split_audio de 0 a 5 para agregar 5 segundos de overlap entre chunks.", "effort": "1 min" },
+    { "priority": 2, "title": "Model pool timeout", "file": "whisper-service/main.py", "description": "Agregar timeout=30 a model_pool.get() y manejar queue.Empty con HTTPException 503.", "effort": "5 min" },
+    { "priority": 3, "title": "Firewall + API Key", "file": "whisper-service/main.py + lib/services/transcribe.ts", "description": "Agregar middleware X-API-Key en Python y enviar WHISPER_API_KEY en headers desde Next.js.", "effort": "10 min" }
+  ]
+}
