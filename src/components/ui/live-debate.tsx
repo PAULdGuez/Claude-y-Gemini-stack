@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import Link from "next/link";
 import { ChatBubble } from "@/components/ui/chat-bubble";
 import { VerdictBadge } from "@/components/ui/verdict-badge";
-import { SeverityBadge } from "@/components/ui/severity-badge";
 import { ScoreBadge } from "@/components/ui/score-badge";
+import { FindingsTable } from "@/components/ui/findings-table";
+import { ActionsList } from "@/components/ui/actions-list";
+import { PositivesList } from "@/components/ui/positives-list";
 import type { PartialDebate } from "@/lib/types";
 
 const POLL_INTERVAL = 2000;
@@ -100,13 +101,13 @@ export function LiveDebate({ initialData, debateId }: LiveDebateProps) {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
       {/* Back link */}
-      <Link
+      <a
         href="/"
         className="inline-flex items-center gap-2 text-sm mb-6 hover:underline"
         style={{ color: "var(--text-muted)" }}
       >
         &larr; Volver a debates
-      </Link>
+      </a>
 
       {/* Live indicator banner */}
       {isLive && (
@@ -330,80 +331,7 @@ export function LiveDebate({ initialData, debateId }: LiveDebateProps) {
           <h2 className="text-lg font-bold mb-4" style={{ color: "var(--text-primary)" }}>
             Hallazgos ({debate.findings!.length})
           </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr style={{ color: "var(--text-muted)" }}>
-                  <th className="text-left py-3 px-3 text-xs font-medium">#</th>
-                  <th className="text-left py-3 px-3 text-xs font-medium">Hallazgo</th>
-                  <th className="text-left py-3 px-3 text-xs font-medium">Severidad</th>
-                  <th className="text-left py-3 px-3 text-xs font-medium hidden sm:table-cell">
-                    Estado
-                  </th>
-                  <th className="text-left py-3 px-3 text-xs font-medium hidden md:table-cell">
-                    Esfuerzo
-                  </th>
-                  <th className="text-left py-3 px-3 text-xs font-medium hidden lg:table-cell">
-                    Consenso
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {debate.findings!.map((f) => (
-                  <tr key={f.id} className="border-t" style={{ borderColor: "var(--border)" }}>
-                    <td
-                      className="py-3 px-3 text-xs font-mono"
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      {f.id}
-                    </td>
-                    <td className="py-3 px-3">
-                      <p className="font-medium text-sm" style={{ color: "var(--text-primary)" }}>
-                        {f.title}
-                      </p>
-                      {f.description && (
-                        <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
-                          {f.description}
-                        </p>
-                      )}
-                    </td>
-                    <td className="py-3 px-3">
-                      <SeverityBadge severity={f.severity} />
-                    </td>
-                    <td className="py-3 px-3 hidden sm:table-cell">
-                      <span
-                        className="text-xs"
-                        style={{
-                          color:
-                            f.status === "dismissed"
-                              ? "var(--text-muted)"
-                              : "var(--accent-yellow)",
-                        }}
-                      >
-                        {f.status === "pending"
-                          ? "Pendiente"
-                          : f.status === "resolved"
-                            ? "Resuelto"
-                            : "Descartado"}
-                      </span>
-                    </td>
-                    <td
-                      className="py-3 px-3 text-xs hidden md:table-cell"
-                      style={{ color: "var(--text-secondary)" }}
-                    >
-                      {f.effort}
-                    </td>
-                    <td
-                      className="py-3 px-3 text-xs hidden lg:table-cell"
-                      style={{ color: "var(--text-secondary)" }}
-                    >
-                      {f.consensus}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <FindingsTable findings={debate.findings!} />
         </div>
       )}
 
@@ -416,18 +344,7 @@ export function LiveDebate({ initialData, debateId }: LiveDebateProps) {
           <h2 className="text-sm font-semibold mb-4" style={{ color: "var(--text-secondary)" }}>
             &#10003; Puntos Positivos
           </h2>
-          <ul className="space-y-2">
-            {debate.positives!.map((p, i) => (
-              <li
-                key={i}
-                className="flex items-start gap-2 text-sm"
-                style={{ color: "var(--text-primary)" }}
-              >
-                <span style={{ color: "var(--accent-green)" }}>&bull;</span>
-                {p}
-              </li>
-            ))}
-          </ul>
+          <PositivesList positives={debate.positives!} />
         </div>
       )}
 
@@ -440,47 +357,7 @@ export function LiveDebate({ initialData, debateId }: LiveDebateProps) {
           <h2 className="text-lg font-bold mb-4" style={{ color: "var(--text-primary)" }}>
             Acciones Inmediatas
           </h2>
-          <div className="space-y-4">
-            {debate.actions!.map((action) => (
-              <div
-                key={action.priority}
-                className="flex flex-col sm:flex-row items-start gap-4 p-4 rounded-lg"
-                style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}
-              >
-                <div
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
-                  style={{ background: "#3b82f620", color: "var(--accent-blue)" }}
-                >
-                  {action.priority}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-3 mb-1">
-                    <h3
-                      className="font-semibold text-sm"
-                      style={{ color: "var(--text-primary)" }}
-                    >
-                      {action.title}
-                    </h3>
-                    <span
-                      className="text-xs px-2 py-0.5 rounded"
-                      style={{ background: "var(--bg-card)", color: "var(--text-muted)" }}
-                    >
-                      {action.effort}
-                    </span>
-                  </div>
-                  <p
-                    className="text-xs font-mono mb-1 break-all"
-                    style={{ color: "var(--accent-blue)" }}
-                  >
-                    {action.file}
-                  </p>
-                  <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-                    {action.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <ActionsList actions={debate.actions!} />
         </div>
       )}
 
