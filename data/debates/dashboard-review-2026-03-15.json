@@ -1,0 +1,257 @@
+{
+  "id": "dashboard-review-2026-03-15",
+  "project": "Expert Review Dashboard",
+  "branch": "main",
+  "date": "2026-03-15",
+  "subject": "Expert Review Dashboard - Self-Review",
+  "reviewer": {
+    "name": "Gemini",
+    "version": "2.5 Pro (CLI v0.33.1)"
+  },
+  "executor": {
+    "name": "Claude",
+    "version": "Opus 4"
+  },
+  "verdict": "approve_with_changes",
+  "verdictInitial": "reject",
+  "totalRounds": 1,
+  "totalLinesReviewed": 762,
+  "scores": {
+    "architecture": {
+      "label": "Buena",
+      "color": "green"
+    },
+    "security": {
+      "label": "N/A",
+      "color": "green"
+    },
+    "errorHandling": {
+      "label": "Mejorable",
+      "color": "yellow"
+    },
+    "performance": {
+      "label": "Mejorable",
+      "color": "yellow"
+    },
+    "codeQuality": {
+      "label": "Mejorable",
+      "color": "yellow"
+    },
+    "operations": {
+      "label": "Buena",
+      "color": "green"
+    }
+  },
+  "filesReviewed": [
+    {
+      "path": "src/lib/types.ts",
+      "type": "TypeScript",
+      "lines": 72,
+      "role": "Tipos del modelo de datos"
+    },
+    {
+      "path": "src/lib/debates.ts",
+      "type": "TypeScript",
+      "lines": 28,
+      "role": "Lectura de debates desde JSON"
+    },
+    {
+      "path": "src/app/layout.tsx",
+      "type": "TypeScript",
+      "lines": 59,
+      "role": "Layout principal con sidebar"
+    },
+    {
+      "path": "src/app/page.tsx",
+      "type": "TypeScript",
+      "lines": 156,
+      "role": "Pagina principal"
+    },
+    {
+      "path": "src/app/debate/[id]/page.tsx",
+      "type": "TypeScript",
+      "lines": 404,
+      "role": "Pagina de detalle"
+    },
+    {
+      "path": "src/app/globals.css",
+      "type": "CSS",
+      "lines": 43,
+      "role": "Estilos globales y variables CSS"
+    }
+  ],
+  "positives": [
+    "Modelo de datos exhaustivo en types.ts con veredictos iniciales vs finales",
+    "Estetica visual coherente y profesional con paleta dark mode",
+    "Uso correcto de generateStaticParams y params como Promise (Next.js 15+)",
+    "Server Components por defecto sin JavaScript innecesario en el cliente",
+    "Estructura de proyecto limpia y facil de navegar"
+  ],
+  "findings": [
+    {
+      "id": 1,
+      "title": "Transicion CSS global en * selector",
+      "severity": "high",
+      "status": "pending",
+      "effort": "2 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "La regla * { transition } en globals.css obliga al navegador a calcular transiciones para TODOS los elementos."
+    },
+    {
+      "id": 2,
+      "title": "Parsing manual de Markdown en ChatBubble",
+      "severity": "high",
+      "status": "pending",
+      "effort": "30 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "El parsing con string.split y regex no soporta code blocks, tablas ni links. Usar react-markdown."
+    },
+    {
+      "id": 3,
+      "title": "VerdictBadge duplicado en 2 archivos",
+      "severity": "medium",
+      "status": "pending",
+      "effort": "15 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "VerdictBadge definido en page.tsx y debate/[id]/page.tsx. Extraer a src/components/ui/."
+    },
+    {
+      "id": 4,
+      "title": "getDebateById() lee todos los archivos",
+      "severity": "medium",
+      "status": "pending",
+      "effort": "5 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "Para abrir un debate, lee y parsea TODOS los JSON del directorio. Debe leer directamente por ID."
+    },
+    {
+      "id": 5,
+      "title": "Sin validacion de schema JSON",
+      "severity": "medium",
+      "status": "pending",
+      "effort": "20 min",
+      "consensus": "Claude: nice-to-have, Gemini: critico",
+      "description": "Un campo faltante en el JSON causa crash en runtime. Zod o validacion manual recomendada."
+    },
+    {
+      "id": 6,
+      "title": "Sin responsive design",
+      "severity": "medium",
+      "status": "pending",
+      "effort": "30 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "grid-cols-4 y sidebar w-64 se rompen en mobile. Falta responsive breakpoints."
+    },
+    {
+      "id": 7,
+      "title": "Uso de <a> en lugar de <Link> en sidebar",
+      "severity": "low",
+      "status": "pending",
+      "effort": "1 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "El sidebar usa <a href> que causa full page reload en lugar de navegacion SPA."
+    },
+    {
+      "id": 8,
+      "title": "Inline styles verbosos con CSS variables",
+      "severity": "low",
+      "status": "pending",
+      "effort": "Refactor gradual",
+      "consensus": "Ambos de acuerdo",
+      "description": "Uso excesivo de style={{ }} con CSS variables. Podria usar clases Tailwind."
+    },
+    {
+      "id": 9,
+      "title": "Sin tests de ningun tipo",
+      "severity": "medium",
+      "status": "pending",
+      "effort": "1-2h",
+      "consensus": "Ambos de acuerdo",
+      "description": "No hay dependencias de testing ni tests unitarios o de integracion."
+    },
+    {
+      "id": 10,
+      "title": "next/font no implementado",
+      "severity": "low",
+      "status": "pending",
+      "effort": "5 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "README menciona Geist font pero layout.tsx usa system-ui."
+    },
+    {
+      "id": 11,
+      "title": "Sin loading.tsx ni error.tsx",
+      "severity": "low",
+      "status": "pending",
+      "effort": "15 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "No hay estados de carga ni manejo de errores en las rutas de Next.js."
+    },
+    {
+      "id": 12,
+      "title": "Solo dark mode",
+      "severity": "dismissed",
+      "status": "dismissed",
+      "effort": "N/A",
+      "consensus": "No necesario para dashboard interno",
+      "description": "No hay soporte para light mode. Aceptable para MVP interno."
+    }
+  ],
+  "actions": [
+    {
+      "priority": 1,
+      "title": "Eliminar transicion CSS global",
+      "file": "src/app/globals.css",
+      "description": "Eliminar la regla * { transition } y aplicar transiciones solo a .debate-card.",
+      "effort": "2 min"
+    },
+    {
+      "priority": 2,
+      "title": "Optimizar getDebateById",
+      "file": "src/lib/debates.ts",
+      "description": "Leer directamente el archivo por ID en lugar de cargar todos los debates y filtrar.",
+      "effort": "5 min"
+    },
+    {
+      "priority": 3,
+      "title": "Extraer componentes compartidos",
+      "file": "src/components/ui/",
+      "description": "Mover VerdictBadge, SeverityBadge y ScoreBadge a componentes reutilizables.",
+      "effort": "15 min"
+    },
+    {
+      "priority": 4,
+      "title": "Instalar react-markdown",
+      "file": "src/app/debate/[id]/page.tsx",
+      "description": "Reemplazar el parsing manual de markdown en ChatBubble con react-markdown.",
+      "effort": "30 min"
+    },
+    {
+      "priority": 5,
+      "title": "Agregar responsive breakpoints",
+      "file": "src/app/page.tsx + layout.tsx",
+      "description": "Cambiar grid-cols-4 a responsive. Hacer sidebar colapsable en mobile.",
+      "effort": "30 min"
+    }
+  ],
+  "rounds": [
+    {
+      "number": 1,
+      "title": "Revision Completa del Dashboard",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Claude envio a Gemini el contexto completo del proyecto expert-review-dashboard: 6 archivos fuente, 762 lineas de codigo, arquitectura Next.js 16 + React 19 + Tailwind 4, y 12 problemas pre-identificados por Claude para validacion."
+        },
+        {
+          "role": "gemini",
+          "content": "### Veredicto: RECHAZAR - REDISENAR\n\nEl proyecto es un MVP visualmente atractivo pero tecnicamente fragil, con problemas graves de rendimiento, duplicacion de logica critica y una arquitectura de datos ineficiente que no escalara mas alla de unos pocos archivos.\n\n**Fortalezas:**\n- Modelo de Datos Exhaustivo en types.ts\n- Estetica Coherente con identidad visual clara y profesional\n- Uso correcto de generateStaticParams y params como Promise (Next.js 15+)\n\n**Problemas Criticos:**\n1. **Anti-patron de Rendimiento Global** — La regla * { transition } en globals.css obliga al navegador a calcular transiciones para cada propiedad de cada elemento en cada renderizado\n2. **Parsing de Markdown Fragil e Inseguro** — El mapeo manual en ChatBubble fallara ante cualquier estructura de Markdown ligeramente compleja (tablas, bloques de codigo, negritas anidadas)\n3. **Ineficiencia en Acceso a Datos** — getDebateById llama a getAllDebates, leyendo y parseando TODOS los archivos JSON para encontrar uno solo\n4. **Ausencia de Validacion de Esquema** — No hay validacion Zod/Valibot de los archivos JSON. Un campo faltante causa runtime crash\n5. **Falta de Diseno Responsivo** — Sidebar w-64 y grid-cols-4 sin breakpoints. En moviles la interfaz es inutilizable\n\n**Problemas Menores:**\n- Duplicacion de VerdictBadge en dos archivos\n- Uso de <a> en lugar de <Link> en el Sidebar\n- Estilos inline verbosos con CSS variables\n- next/font mencionado en README pero no implementado\n\n**Sugerencias Concretas:**\n1. **Refactorizar getDebateById** para leer archivo directo por ID\n2. **Eliminar * { transition }** y aplicar solo a .debate-card\n3. **Extraer VerdictBadge** a src/components/ui/\n4. **Instalar react-markdown** para ChatBubble"
+        },
+        {
+          "role": "claude",
+          "content": "**Analisis de los hallazgos de Gemini:**\n\nCoincido con la mayoria de los problemas identificados, pero discrepo con el veredicto RECHAZAR.\n\n**1. * { transition }** — VALIDO. Es un anti-pattern real. Sin embargo, para un dashboard con ~100 elementos en pantalla, el impacto practico es menor de lo que sugiere. Fix trivial de 2 minutos.\n\n**2. Markdown parsing fragil** — VALIDO y CRITICO. Coincido completamente. El ChatBubble es la parte mas fragil del codigo. react-markdown es la solucion correcta.\n\n**3. getDebateById ineficiente** — VALIDO. La sugerencia de leer directamente el archivo por ID es excelente. Pero asume que el filename siempre coincide con el id del debate.\n\n**4. Sin validacion de schema** — PARCIALMENTE VALIDO. El try/catch en getAllDebates ya previene crashes por JSON invalido. Pero un campo faltante (ej: scores undefined) causaria crash en el render, no en el parse.\n\n**5. Responsive design** — VALIDO pero contextual. Si es dashboard interno para desktop, no es critico.\n\n**Mi veredicto: APROBAR CON CAMBIOS.** Ningun problema requiere rediseno arquitectonico. Son refactorizaciones incrementales que se pueden hacer en 2-3 horas total.\n\n**TOP 3 Prioridades:**\n1. **Eliminar * { transition }** — 2 min\n2. **Cambiar <a> a <Link>** en sidebar — 1 min\n3. **Optimizar getDebateById** — 5 min"
+        }
+      ]
+    }
+  ]
+}

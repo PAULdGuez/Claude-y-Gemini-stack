@@ -1,0 +1,226 @@
+{
+  "id": "dashboard-v2-review-2026-03-16",
+  "status": "completed",
+  "project": "Expert Review Dashboard",
+  "branch": "main",
+  "date": "2026-03-15",
+  "subject": "Dashboard v2 - Review Post-Mejoras",
+  "reviewer": {
+    "name": "Gemini",
+    "version": "2.5 Pro (CLI v0.33.1)"
+  },
+  "executor": {
+    "name": "Claude",
+    "version": "Opus 4"
+  },
+  "verdict": "approve_with_changes",
+  "verdictInitial": "approve_with_changes",
+  "totalRounds": 1,
+  "totalLinesReviewed": 1450,
+  "scores": {
+    "architecture": {
+      "label": "Buena",
+      "color": "green"
+    },
+    "security": {
+      "label": "Buena",
+      "color": "green"
+    },
+    "errorHandling": {
+      "label": "Buena",
+      "color": "green"
+    },
+    "performance": {
+      "label": "Buena",
+      "color": "green"
+    },
+    "codeQuality": {
+      "label": "Mejorable",
+      "color": "yellow"
+    },
+    "operations": {
+      "label": "Buena",
+      "color": "green"
+    }
+  },
+  "filesReviewed": [
+    {
+      "path": "src/lib/types.ts",
+      "type": "TypeScript",
+      "lines": 85,
+      "role": "Tipos y PartialDebate"
+    },
+    {
+      "path": "src/lib/debates.ts",
+      "type": "TypeScript",
+      "lines": 180,
+      "role": "Lectura + validacion Zod"
+    },
+    {
+      "path": "src/app/layout.tsx",
+      "type": "TypeScript",
+      "lines": 90,
+      "role": "Layout con sidebar responsive"
+    },
+    {
+      "path": "src/app/page.tsx",
+      "type": "TypeScript",
+      "lines": 170,
+      "role": "Home con badge En Vivo"
+    },
+    {
+      "path": "src/app/debate/[id]/page.tsx",
+      "type": "TypeScript",
+      "lines": 400,
+      "role": "Vista estatica + live routing"
+    },
+    {
+      "path": "src/app/api/debate/[id]/route.ts",
+      "type": "TypeScript",
+      "lines": 45,
+      "role": "API polling con no-cache"
+    },
+    {
+      "path": "src/components/ui/chat-bubble.tsx",
+      "type": "TypeScript",
+      "lines": 226,
+      "role": "Chat con react-markdown"
+    },
+    {
+      "path": "src/components/ui/live-debate.tsx",
+      "type": "TypeScript",
+      "lines": 280,
+      "role": "Vista live con polling"
+    },
+    {
+      "path": "src/components/ui/verdict-badge.tsx",
+      "type": "TypeScript",
+      "lines": 27,
+      "role": "Badge de veredicto"
+    },
+    {
+      "path": "src/components/ui/severity-badge.tsx",
+      "type": "TypeScript",
+      "lines": 35,
+      "role": "Badge de severidad"
+    },
+    {
+      "path": "src/app/globals.css",
+      "type": "CSS",
+      "lines": 65,
+      "role": "Variables + live-pulse"
+    },
+    {
+      "path": "scripts/run-review.py",
+      "type": "Python",
+      "lines": 200,
+      "role": "Orquestador de reviews"
+    }
+  ],
+  "positives": [
+    "Validacion Zod robusta con schemas parciales para debates in-progress",
+    "Sanitizacion contra path traversal en la API route",
+    "Escritura atomica en run-review.py (tmp + rename)",
+    "Polling con auto-scroll y indicadores de typing en LiveDebate",
+    "Componentes UI bien extraidos (VerdictBadge, SeverityBadge, ScoreBadge, ChatBubble)"
+  ],
+  "findings": [
+    {
+      "id": 1,
+      "title": "Duplicacion entre StaticDebateView y LiveDebate",
+      "severity": "medium",
+      "status": "pending",
+      "effort": "30 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "Tablas de hallazgos, acciones y positivos estan duplicadas. Extraer a componentes compartidos."
+    },
+    {
+      "id": 2,
+      "title": "Parsing fragil en run-review.py",
+      "severity": "medium",
+      "status": "pending",
+      "effort": "15 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "Regex para extraer veredicto y hallazgos es fragil. Pedir JSON estructurado a Gemini."
+    },
+    {
+      "id": 3,
+      "title": "Falta remark-gfm para tablas markdown",
+      "severity": "low",
+      "status": "pending",
+      "effort": "5 min",
+      "consensus": "Ambos de acuerdo",
+      "description": "react-markdown necesita remark-gfm para renderizar tablas GFM correctamente."
+    },
+    {
+      "id": 4,
+      "title": "Hardcoding de colores en badges",
+      "severity": "low",
+      "status": "pending",
+      "effort": "Refactor gradual",
+      "consensus": "Claude: no critico",
+      "description": "Badges usan hex con transparencia en vez de CSS variables. Funcional pero menos mantenible."
+    },
+    {
+      "id": 5,
+      "title": "MarkdownHooks vs ReactMarkdown",
+      "severity": "dismissed",
+      "status": "dismissed",
+      "effort": "N/A",
+      "consensus": "Falso positivo de Gemini",
+      "description": "Gemini reporto error en import de MarkdownHooks. Verificado: el build compila y funciona correctamente."
+    },
+    {
+      "id": 6,
+      "title": "Polling 2s vs SSE",
+      "severity": "dismissed",
+      "status": "dismissed",
+      "effort": "N/A",
+      "consensus": "Over-engineering para 1-2 usuarios",
+      "description": "SSE seria mejor para escalar pero polling 2s es suficiente para el caso de uso actual."
+    }
+  ],
+  "rounds": [
+    {
+      "number": 1,
+      "title": "Review Post-Mejoras del Dashboard",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Claude esta enviando el proyecto a Gemini para revision. Gemini leera directamente los archivos del proyecto en el filesystem."
+        },
+        {
+          "role": "gemini",
+          "content": "### Veredicto: APROBAR CON CAMBIOS\nLa arquitectura es solida y el flujo de datos en tiempo real esta bien implementado, pero existen errores potenciales en la renderizacion de Markdown y una alta duplicacion de logica en la interfaz de usuario.\n\n**Fortalezas:**\n- Arquitectura de Datos Robusta: Uso de Zod para validacion de esquemas en debates.ts garantiza integridad de datos\n- Seguridad en API: La ruta api/debate/[id]/route.ts incluye sanitizacion contra path traversal\n- Experiencia de Usuario: Sistema de polling con force-dynamic permite visualizacion en tiempo real fluida\n- Operaciones Atomicas: run-review.py usa escritura atomica (tmp + rename) para evitar JSON corruptos\n\n**Problemas Criticos:**\n1. **Error en ChatBubble (react-markdown)** — Se importa MarkdownHooks de react-markdown. Segun la documentacion estandar de react-markdown v10, el componente principal es ReactMarkdown. Esto probablemente causara un error en tiempo de ejecucion.\n2. **Duplicacion de Logica Masiva** — Las tablas de hallazgos, listas de acciones y puntos positivos estan duplicadas entre StaticDebateView y LiveDebate. Dificulta mantenimiento y consistencia visual.\n\n**Problemas Menores:**\n- Hardcoding de Colores en VerdictBadge y SeverityBadge en lugar de usar variables CSS\n- Parsing fragil en run-review.py con regex para extraer veredicto\n- Polling cada 2s es agresivo para filesystem, SSE seria mejor para escalar\n\n**Sugerencias Concretas:**\n1. Cambiar MarkdownHooks por ReactMarkdown en chat-bubble.tsx\n2. Extraer FindingsTable, ActionsList, PositivesList a componentes compartidos\n3. Agregar validacion de mtime en la API para evitar procesar JSON sin cambios"
+        },
+        {
+          "role": "claude",
+          "content": "**Analisis de los hallazgos de Gemini:**\n\nCoincido parcialmente. Voy punto por punto:\n\n**1. MarkdownHooks vs ReactMarkdown** — FALSO POSITIVO. Gemini se equivoca aqui. react-markdown v10 SI exporta MarkdownHooks como un componente client-compatible. Lo verifique: el build compila sin errores y el markdown se renderiza correctamente en produccion. El import es valido.\n\n**2. Duplicacion de logica** — VALIDO. Coincido completamente. LiveDebate reimplementa las tablas de hallazgos, acciones y positivos que ya existen en la vista estatica. Extraer FindingsTable, ActionsList y PositivesList a componentes compartidos es la solucion correcta.\n\n**3. Hardcoding de colores** — PARCIALMENTE VALIDO. Los badges usan colores hex con transparencia (ej: #22c55e20) que no se pueden expresar facilmente con las CSS variables actuales. Habria que agregar variables con transparencia o usar color-mix(). No es critico.\n\n**4. Parsing fragil en run-review.py** — VALIDO. El regex para extraer veredicto y hallazgos es fragil. Pedir a Gemini un bloque JSON estructurado al final seria mas robusto.\n\n**5. Polling 2s vs SSE** — VALIDO pero contextual. Para 1-2 usuarios concurrentes, polling 2s es despreciable. SSE seria over-engineering para el caso de uso actual.\n\n**Mi veredicto: APROBAR CON CAMBIOS MENORES.** Solo el punto 2 (duplicacion) es realmente importante. Los demas son mejoras incrementales.\n\n**TOP 3 Prioridades:**\n1. Extraer componentes compartidos (FindingsTable, ActionsList) — 30 min\n2. Mejorar parsing en run-review.py — 15 min\n3. Agregar remark-gfm para soporte completo de tablas markdown — 5 min"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "priority": 1,
+      "title": "Extraer componentes compartidos",
+      "file": "src/components/ui/",
+      "description": "Crear FindingsTable, ActionsList y PositivesList para eliminar duplicacion entre StaticDebateView y LiveDebate.",
+      "effort": "30 min"
+    },
+    {
+      "priority": 2,
+      "title": "Mejorar parsing en run-review.py",
+      "file": "scripts/run-review.py",
+      "description": "Pedir a Gemini un bloque JSON estructurado al final de su respuesta para extraer veredicto y hallazgos de forma robusta.",
+      "effort": "15 min"
+    },
+    {
+      "priority": 3,
+      "title": "Agregar remark-gfm",
+      "file": "src/components/ui/chat-bubble.tsx",
+      "description": "npm install remark-gfm y agregarlo como plugin en react-markdown para soporte completo de tablas.",
+      "effort": "5 min"
+    }
+  ]
+}
