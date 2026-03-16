@@ -1,4 +1,4 @@
-import { getDebateById, getDebateByIdRaw } from "@/lib/debates";
+import { getDebateById, getDebateByIdRaw, getCompletedDebateIds } from "@/lib/debates";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { VerdictBadge } from "@/components/ui/verdict-badge";
@@ -9,8 +9,18 @@ import { FindingsTable } from "@/components/ui/findings-table";
 import { ActionsList } from "@/components/ui/actions-list";
 import { PositivesList } from "@/components/ui/positives-list";
 
-// Force dynamic rendering — needed for live debates that change on disk
-export const dynamic = "force-dynamic";
+// Pre-generate static pages for all completed debates at build time.
+// In-progress debates are excluded — they remain fully dynamic via the API route.
+export async function generateStaticParams() {
+  return getCompletedDebateIds().map((id) => ({ id }));
+}
+
+// Completed debate pages are served from the static cache generated above.
+// In-progress debates bypass the cache because Next.js falls back to dynamic
+// rendering when the requested [id] was not included in generateStaticParams.
+// revalidate = 10 ensures that if a debate transitions from in_progress to
+// completed, the page will be regenerated within 10 seconds.
+export const revalidate = 10;
 
 export default async function DebatePage({
   params,

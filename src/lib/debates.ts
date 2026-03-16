@@ -114,6 +114,52 @@ const PartialDebateSchema = z.object({
 
 export { DebateSchema, PartialDebateSchema };
 
+// ---------------------------------------------------------------------------
+// In-memory index: debate.id -> filename (lazy, built on first use)
+// ---------------------------------------------------------------------------
+
+let debateIndex: Map<string, string> | null = null;
+
+/**
+ * Build (or return cached) index mapping debate id -> filename.
+ * Reads each JSON file once, extracts only the 'id' field.
+ */
+function buildDebateIndex(): Map<string, string> {
+  if (debateIndex !== null) return debateIndex;
+
+  const index = new Map<string, string>();
+  if (!fs.existsSync(DEBATES_DIR)) {
+    debateIndex = index;
+    return index;
+  }
+
+  const files = fs.readdirSync(DEBATES_DIR).filter((f) => f.endsWith(".json"));
+  for (const file of files) {
+    try {
+      const content = fs.readFileSync(path.join(DEBATES_DIR, file), "utf-8");
+      const parsed = JSON.parse(content);
+      if (typeof parsed.id === "string") {
+        index.set(parsed.id, file);
+      }
+    } catch {
+      // Skip unreadable/invalid files silently
+    }
+  }
+
+  debateIndex = index;
+  return index;
+}
+
+/**
+ * Invalidate the in-memory debate index.
+ * Call this when debate files are added, removed, or renamed.
+ */
+export function invalidateDebateIndex(): void {
+  debateIndex = null;
+}
+
+// ---------------------------------------------------------------------------
+
 /**
  * Load and validate all debates from the data/debates directory.
  * Invalid JSON files are skipped with a console warning.
@@ -197,8 +243,35 @@ export function getAllDebatesWithStatus(): (Debate | PartialDebate)[] {
 }
 
 /**
+ * Return the IDs of all completed debates.
+ * Used by generateStaticParams to pre-render completed debate pages at build time.
+ */
+export function getCompletedDebateIds(): string[] {
+  if (!fs.existsSync(DEBATES_DIR)) return [];
+
+  const files = fs.readdirSync(DEBATES_DIR).filter((f) => f.endsWith(".json"));
+  const ids: string[] = [];
+
+  for (const file of files) {
+    try {
+      const content = fs.readFileSync(path.join(DEBATES_DIR, file), "utf-8");
+      const parsed = JSON.parse(content);
+      // Only include debates that pass strict validation (i.e. completed)
+      const result = DebateSchema.safeParse(parsed);
+      if (result.success && result.data.status !== "in_progress") {
+        ids.push(result.data.id);
+      }
+    } catch {
+      // skip unreadable files
+    }
+  }
+
+  return ids;
+}
+
+/**
  * Load a single debate by ID — reads the file directly instead of loading all debates.
- * Falls back to scanning all files if the direct filename doesn't match.
+ * Uses an in-memory index (id -> filename) to avoid O(n) full scan on cache miss.
  */
 export function getDebateById(id: string): Debate | null {
   // Try direct file read first (assumes filename = id.json)
@@ -220,15 +293,34 @@ export function getDebateById(id: string): Debate | null {
     }
   }
 
-  // Fallback: scan all files in case filename doesn't match the debate ID
-  const debates = getAllDebates();
-  return debates.find((d) => d.id === id) ?? null;
+  // Consult the index to find the correct filename — no full scan
+  const index = buildDebateIndex();
+  const filename = index.get(id);
+  if (!filename) return null;
+
+  try {
+    const content = fs.readFileSync(path.join(DEBATES_DIR, filename), "utf-8");
+    const parsed = JSON.parse(content);
+    const result = DebateSchema.safeParse(parsed);
+    if (result.success) {
+      return result.data as Debate;
+    }
+    console.warn(
+      `[debates] Validation failed for ${filename}:`,
+      result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join(", ")
+    );
+  } catch (err) {
+    console.warn(`[debates] Failed to read/parse ${filename}:`, err);
+  }
+
+  return null;
 }
 
 /**
  * Load a single debate by ID without strict validation.
  * Used for in-progress debates that may have incomplete data.
  * Returns raw parsed JSON as PartialDebate if it passes minimal validation.
+ * Uses an in-memory index (id -> filename) to avoid O(n) full scan on cache miss.
  */
 export function getDebateByIdRaw(id: string): PartialDebate | null {
   const directPath = path.join(DEBATES_DIR, `${id}.json`);
@@ -258,20 +350,32 @@ export function getDebateByIdRaw(id: string): PartialDebate | null {
     }
   }
 
-  // Fallback: scan all files
-  if (!fs.existsSync(DEBATES_DIR)) return null;
-  const files = fs.readdirSync(DEBATES_DIR).filter((f) => f.endsWith(".json"));
-  for (const file of files) {
-    try {
-      const content = fs.readFileSync(path.join(DEBATES_DIR, file), "utf-8");
-      const parsed = JSON.parse(content);
-      if (parsed.id === id) {
-        const result = PartialDebateSchema.safeParse(parsed);
-        if (result.success) return result.data as PartialDebate;
-      }
-    } catch {
-      continue;
+  // Consult the index to find the correct filename — no full scan
+  const index = buildDebateIndex();
+  const filename = index.get(id);
+  if (!filename) return null;
+
+  try {
+    const content = fs.readFileSync(path.join(DEBATES_DIR, filename), "utf-8");
+    const parsed = JSON.parse(content);
+
+    const strictResult = DebateSchema.safeParse(parsed);
+    if (strictResult.success) {
+      return strictResult.data as Debate;
     }
+
+    const partialResult = PartialDebateSchema.safeParse(parsed);
+    if (partialResult.success) {
+      return partialResult.data as PartialDebate;
+    }
+
+    console.warn(
+      `[debates] Raw validation failed for ${filename}:`,
+      partialResult.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join(", ")
+    );
+  } catch (err) {
+    console.warn(`[debates] Failed to read/parse ${filename}:`, err);
   }
+
   return null;
 }

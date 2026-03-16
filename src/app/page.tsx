@@ -4,8 +4,9 @@ import { SeverityDot } from "@/components/ui/severity-badge";
 import Link from "next/link";
 import type { Debate, PartialDebate } from "@/lib/types";
 
-// Force dynamic so in-progress debates always show fresh data
-export const dynamic = "force-dynamic";
+// ISR: revalidate every 60 seconds so new debates appear without a full redeploy.
+// Completed debates are immutable; in-progress ones are served via the API route.
+export const revalidate = 60;
 
 /** Type guard: check if a debate has full data (completed) */
 function isCompletedDebate(d: Debate | PartialDebate): d is Debate {

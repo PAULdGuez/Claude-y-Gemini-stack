@@ -65,3 +65,71 @@ body {
 .live-pulse {
   animation: live-pulse 2s ease-in-out infinite;
 }
+
+/* ── Theme utility classes (replace inline style={{ color/background: 'var(--...)' }}) ── */
+
+/* Text colors */
+.theme-text-primary   { color: var(--text-primary); }
+.theme-text-secondary { color: var(--text-secondary); }
+.theme-text-muted     { color: var(--text-muted); }
+.theme-text-border    { color: var(--border); }
+.theme-text-accent-blue   { color: var(--accent-blue); }
+.theme-text-accent-claude { color: var(--accent-claude); }
+.theme-text-accent-gemini { color: var(--accent-gemini); }
+.theme-text-accent-green  { color: var(--accent-green); }
+.theme-text-accent-yellow { color: var(--accent-yellow); }
+
+/* Background colors */
+.theme-bg-primary   { background-color: var(--bg-primary); }
+.theme-bg-secondary { background-color: var(--bg-secondary); }
+.theme-bg-card      { background-color: var(--bg-card); }
+.theme-bg-muted     { background-color: var(--text-muted); }
+
+/* Border colors */
+.theme-border { border-color: var(--border); }
+/* Full border shorthand (1px solid) */
+.theme-border-full { border: 1px solid var(--border); }
+/* Bottom border only */
+.theme-border-bottom { border-bottom: 1px solid var(--border); }
+
+/* Combined background + border (common pattern) */
+.theme-card {
+  background-color: var(--bg-card);
+  border-color: var(--border);
+}
+.theme-section {
+  background-color: var(--bg-secondary);
+  border-color: var(--border);
+}
+
+/* Action item: bg-secondary + 1px border */
+.theme-action-item {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+
+/* Effort badge inside action items */
+.theme-effort-badge {
+  background-color: var(--bg-card);
+  color: var(--text-muted);
+}
+
+/* Round number circle */
+.theme-round-circle {
+  background-color: #3b82f620;
+  color: var(--accent-blue);
+  border: 1px solid #3b82f640;
+}
+
+/* Code inline */
+.theme-code-inline {
+  background-color: var(--bg-primary);
+  color: var(--accent-blue);
+  border: 1px solid var(--border);
+}
+
+/* Code block / pre */
+.theme-code-block {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border);
+}
